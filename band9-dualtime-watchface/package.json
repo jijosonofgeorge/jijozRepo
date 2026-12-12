@@ -1,0 +1,12 @@
+{
+  "name": "band9-dualtime-watchface",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dual Time Pro watch face for the Huawei Band 9: interactive preview and Theme Studio asset pack",
+  "scripts": {
+    "assets": "node tools/render-assets.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.47.0"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "device": "HUAWEI Band 9",
+  "resolution": [
+    194,
+    368
+  ],
+  "shape": "rounded-rectangle",
+  "elements": [
+    {
+      "id": "background",
+      "type": "image",
+      "file": "background.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "date",
+      "type": "date (week + day + month)",
+      "x": 12,
+      "y": 12,
+      "h": 12,
+      "color": "#B9C0CF",
+      "note": "Theme Studio date text, 10 px bold, letter-spaced. Format: SAT 12 DEC"
+    },
+    {
+      "id": "battery",
+      "type": "battery image list (101 frames, 0..100%)",
+      "dir": "battery/",
+      "x": 132,
+      "y": 11,
+      "w": 52,
+      "h": 14,
+      "note": "frame N = battery N%. Colour is baked into each frame."
+    },
+    {
+      "id": "tz1_label",
+      "type": "time-zone / city name (zone 1 = phone/local time)",
+      "x": 12,
+      "y": 40,
+      "color": "#36D1DC"
+    },
+    {
+      "id": "tz1_hour",
+      "type": "hour (2 digits) image digits",
+      "dir": "digits_big/",
+      "x": 12,
+      "y": 52,
+      "digitW": 29,
+      "h": 52
+    },
+    {
+      "id": "tz1_colon",
+      "type": "image (blinks if supported)",
+      "file": "digits_big/colon.png",
+      "x": 70,
+      "y": 52
+    },
+    {
+      "id": "tz1_minute",
+      "type": "minute (2 digits) image digits",
+      "dir": "digits_big/",
+      "x": 84,
+      "y": 52,
+      "digitW": 29,
+      "h": 52
+    },
+    {
+      "id": "tz1_second",
+      "type": "second (2 digits) image digits",
+      "dir": "digits_sec/",
+      "x": 148,
+      "y": 82,
+      "digitW": 12,
+      "h": 20
+    },
+    {
+      "id": "tz1_ampm",
+      "type": "AM/PM image (12-h mode only)",
+      "dir": "ampm/",
+      "x": 148,
+      "y": 66
+    },
+    {
+      "id": "second_bar",
+      "type": "second progress image list (60 frames)",
+      "dir": "secbar/",
+      "x": 12,
+      "y": 112,
+      "w": 170,
+      "h": 2
+    },
+    {
+      "id": "tz2_label",
+      "type": "second time zone city name",
+      "x": 21,
+      "y": 137,
+      "color": "#5B86E5"
+    },
+    {
+      "id": "tz2_hour",
+      "type": "dual-time hour",
+      "dir": "digits_tz2/",
+      "x": 21,
+      "y": 152,
+      "digitW": 18,
+      "h": 30
+    },
+    {
+      "id": "tz2_colon",
+      "type": "image",
+      "file": "digits_tz2/colon.png",
+      "x": 57,
+      "y": 152
+    },
+    {
+      "id": "tz2_minute",
+      "type": "dual-time minute",
+      "dir": "digits_tz2/",
+      "x": 65,
+      "y": 152,
+      "digitW": 18,
+      "h": 30
+    },
+    {
+      "id": "tz2_second",
+      "type": "dual-time second (if offered; else hide)",
+      "dir": "digits_tz2_sec/",
+      "x": 103,
+      "y": 166,
+      "digitW": 8,
+      "h": 14
+    },
+    {
+      "id": "slot_left",
+      "type": "editable widget slot",
+      "x": 10,
+      "y": 204,
+      "w": 88,
+      "h": 74,
+      "default": "steps",
+      "options": [
+        "steps",
+        "weather",
+        "heart",
+        "calories",
+        "battery",
+        "none"
+      ]
+    },
+    {
+      "id": "slot_right",
+      "type": "editable widget slot",
+      "x": 96,
+      "y": 204,
+      "w": 88,
+      "h": 74,
+      "default": "weather",
+      "options": [
+        "steps",
+        "weather",
+        "heart",
+        "calories",
+        "battery",
+        "none"
+      ]
+    },
+    {
+      "id": "slot_bottom",
+      "type": "editable widget slot",
+      "x": 10,
+      "y": 284,
+      "w": 174,
+      "h": 72,
+      "default": "weather (detailed)",
+      "options": [
+        "weather (detailed)",
+        "steps",
+        "heart",
+        "calories",
+        "none"
+      ]
+    }
+  ],
+  "widgets": {
+    "steps": {
+      "icon": "icons/steps.png",
+      "number": "digits_small/ (19 px)",
+      "progress": "stepbar/ (11 frames, 0..100% of goal)"
+    },
+    "weather": {
+      "icon": "weather/ (see weather/README.txt for order)",
+      "temperature": "digits_small/ + digits_small/degree.png"
+    },
+    "heart": {
+      "icon": "icons/heart.png",
+      "number": "digits_small/"
+    },
+    "calories": {
+      "icon": "icons/fire.png",
+      "number": "digits_small/"
+    }
+  },
+  "colors": {
+    "accent": "#36D1DC",
+    "accent2": "#5B86E5",
+    "white": "#FFFFFF",
+    "muted": "#8A93A6",
+    "red": "#FF4D4F",
+    "yellow": "#FFC53D",
+    "green": "#52E07A",
+    "card": "#0F1218",
+    "cardLine": "#1C212C"
+  }
+}

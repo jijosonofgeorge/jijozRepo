@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual Time Pro — Huawei Band 9 watch face preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #36D1DC;
+    --accent2: #5B86E5;
+    --bg-page: #0d0f14;
+    --panel: #161a22;
+    --line: #262c38;
+    --text: #e8ecf3;
+    --muted: #8a93a6;
+    --red: #FF4D4F;
+    --yellow: #FFC53D;
+    --green: #52E07A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg-page); color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start;
+    padding: 40px 20px;
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; line-height: 1.5; }
+
+  /* ---------- Band hardware frame ---------- */
+  .band { display: flex; flex-direction: column; align-items: center; }
+  .strap { width: 150px; height: 70px; background: linear-gradient(#1c1f26, #12141a); border-radius: 18px 18px 0 0; }
+  .strap.bottom { border-radius: 0 0 18px 18px; }
+  .case {
+    padding: 14px; border-radius: 44px; background: linear-gradient(145deg, #3a3f4b, #16181d);
+    box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.15);
+    position: relative;
+  }
+  .case::after { /* side button */
+    content: ""; position: absolute; right: -5px; top: 120px; width: 5px; height: 46px;
+    border-radius: 0 3px 3px 0; background: #2b2f38;
+  }
+  .scale-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+  /* ---------- The watch face: 194 x 368 px, drawn at 2x CSS scale ---------- */
+  .screen-wrap { width: 388px; height: 736px; border-radius: 34px; overflow: hidden; background: #000; }
+  .screen {
+    width: 194px; height: 368px; transform: scale(2); transform-origin: 0 0;
+    position: relative; background: #000; overflow: hidden; user-select: none; cursor: pointer;
+  }
+  .glow { position: absolute; inset: -40px -40px auto -40px; height: 170px;
+    background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
+    pointer-events: none; }
+  .status { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .date { font-size: 10px; font-weight: 600; letter-spacing: .08em; color: #b9c0cf; }
+  .batt { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .batt svg { display: block; }
+
+  .tz1 { position: absolute; top: 40px; left: 12px; right: 12px; }
+  .tzlabel { font-size: 8.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: flex; justify-content: space-between; }
+  .tzlabel .off { color: var(--muted); letter-spacing: .04em; }
+  .bigtime { display: flex; align-items: flex-end; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .bigtime .hm { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #fff; }
+  .bigtime .hm .colon { color: var(--accent); }
+  .bigtime .side { display: flex; flex-direction: column; margin-left: 6px; padding-bottom: 5px; }
+  .bigtime .sec { font-size: 20px; font-weight: 600; line-height: 1; color: var(--accent); }
+  .bigtime .ampm { font-size: 9px; font-weight: 700; color: var(--muted); margin-bottom: 3px; letter-spacing: .08em; }
+  .secbar { height: 2px; background: #1a1e27; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .secbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 2px; }
+
+  .tz2 { position: absolute; top: 128px; left: 10px; right: 10px; height: 66px; border-radius: 16px;
+    background: linear-gradient(145deg, #12161f, #0b0d12); border: 1px solid #1f2532; padding: 9px 11px; }
+  .tz2 .row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tz2 .t { font-size: 30px; font-weight: 700; line-height: 1; color: #fff; letter-spacing: -0.02em; }
+  .tz2 .t small { font-size: 14px; font-weight: 600; color: var(--accent2); margin-left: 2px; letter-spacing: 0; }
+  .tz2 .day { font-size: 8.5px; font-weight: 600; color: var(--muted); text-align: right; line-height: 1.3; padding-bottom: 2px; }
+  .tz2 .tzlabel { color: var(--accent2); }
+
+  .slots { position: absolute; top: 204px; left: 10px; right: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .slot { height: 74px; border-radius: 16px; background: #0f1218; border: 1px solid #1c212c; padding: 9px 10px; position: relative; overflow: hidden; }
+  .slot.wide { grid-column: span 2; height: 72px; }
+  .slot .lbl { font-size: 7.5px; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 4px; }
+  .slot .val { font-size: 19px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .slot .val small { font-size: 9px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+  .slot .meta { font-size: 8px; color: var(--muted); margin-top: 5px; font-weight: 500; }
+  .pbar { height: 3px; background: #1e2430; border-radius: 3px; margin-top: 7px; overflow: hidden; }
+  .pbar i { display: block; height: 100%; border-radius: 3px; }
+  .wx { display: flex; align-items: center; gap: 8px; }
+  .wx .big { font-size: 26px; font-weight: 700; line-height: 1; }
+  .wx .det { white-space: nowrap; font-size: 8px; color: var(--muted); line-height: 1.5; font-weight: 500; }
+  .slot.empty { display: grid; place-items: center; color: #3a4252; font-size: 9px; }
+
+  /* edit mode overlay on the watch */
+  .edit { position: absolute; inset: 0; background: rgba(0,0,0,.95); display: none; flex-direction: column; padding: 18px 12px; gap: 8px; }
+  .edit.on { display: flex; }
+  .edit h3 { margin: 0 0 4px; font-size: 12px; text-align: center; }
+  .edit .opt { font-size: 10px; padding: 9px 10px; border-radius: 12px; background: #161b25; border: 1px solid #252c3a; display: flex; justify-content: space-between; cursor: pointer; }
+  .edit .opt b { color: var(--accent); font-weight: 600; }
+  .edit .hint { margin-top: auto; text-align: center; font-size: 8px; color: var(--muted); }
+
+  /* ---------- Control panel ---------- */
+  .panel { width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .group { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+  .group:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .group h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  label { display: block; font-size: 12px; margin-bottom: 10px; color: #c6ccd8; }
+  select, input[type=number] {
+    width: 100%; margin-top: 5px; background: #0f1218; color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swatches { display: flex; gap: 8px; }
+  .sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .sw.on { border-color: #fff; }
+  .chk { display: flex; align-items: center; gap: 8px; }
+  .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: currentColor; }
+  button { background: #222837; color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="strap"></div>
+  <div class="case">
+    <div class="screen-wrap">
+      <div class="screen" id="screen" title="Long-press (or right-click) to edit widgets">
+        <div class="glow"></div>
+
+        <div class="status">
+          <div class="date" id="date">SAT 12 DEC</div>
+          <div class="batt" id="batt">
+            <svg width="20" height="11" viewBox="0 0 20 11"><rect x=".75" y=".75" width="16.5" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="18" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor"/><rect id="battFill" x="2.5" y="2.5" width="13" height="6" rx="1.2" fill="currentColor"/></svg>
+            <span id="battTxt">76%</span>
+          </div>
+        </div>
+
+        <div class="tz1">
+          <div class="tzlabel"><span id="tz1Name">HOME</span><span class="off" id="tz1Off"></span></div>
+          <div class="bigtime">
+            <div class="hm" id="t1">00<span class="colon">:</span>00</div>
+            <div class="side"><span class="ampm" id="ap1"></span><span class="sec" id="s1">00</span></div>
+          </div>
+          <div class="secbar"><i id="secbar"></i></div>
+        </div>
+
+        <div class="tz2">
+          <div class="tzlabel"><span id="tz2Name">LONDON</span><span class="off" id="tz2Off"></span></div>
+          <div class="row">
+            <div class="t" id="t2">00:00<small>00</small></div>
+            <div class="day" id="d2"></div>
+          </div>
+        </div>
+
+        <div class="slots" id="slots"></div>
+
+        <div class="edit" id="edit"></div>
+      </div>
+    </div>
+  </div>
+  <div class="strap bottom"></div>
+  <div class="scale-note">Drawn at 194 × 368 px (Band 9 native) and shown at 2×</div>
+</div>
+
+<div class="panel">
+  <h1>Dual Time Pro</h1>
+  <p class="sub">Watch face for the Huawei Band 9. Change the settings below, or long-press / right-click the watch to open its on-watch widget editor.</p>
+
+  <div class="group">
+    <h2>Time zones</h2>
+    <label>Zone 1 (top, large)<select id="selTz1"></select></label>
+    <label>Zone 2 (card)<select id="selTz2"></select></label>
+    <label class="chk"><input type="checkbox" id="h24" checked> 24-hour clock</label>
+  </div>
+
+  <div class="group">
+    <h2>Battery (simulated)</h2>
+    <label>Level: <b id="battLbl">76%</b><input type="range" id="battIn" min="0" max="100" value="76"></label>
+    <div class="legend"><span style="color:var(--red)">0–10% red</span><span style="color:var(--yellow)">11–20% yellow</span><span style="color:var(--green)">21–100% green</span></div>
+  </div>
+
+  <div class="group">
+    <h2>Widgets</h2>
+    <div class="two">
+      <label>Left slot<select class="slotSel" data-slot="0"></select></label>
+      <label>Right slot<select class="slotSel" data-slot="1"></select></label>
+    </div>
+    <label>Bottom slot (wide)<select class="slotSel" data-slot="2"></select></label>
+    <label>Accent colour</label>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="group">
+    <h2>Sample data</h2>
+    <div class="two">
+      <label>Steps<input type="number" id="steps" value="7842"></label>
+      <label>Step goal<input type="number" id="goal" value="10000"></label>
+      <label>Temp °C<input type="number" id="temp" value="27"></label>
+      <label>Condition<select id="cond"><option>Sunny</option><option selected>Partly cloudy</option><option>Cloudy</option><option>Rain</option><option>Thunder</option><option>Snow</option></select></label>
+    </div>
+    <button id="reset">Reset to defaults</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ZONES = [
+    ["Asia/Kolkata","Kochi / Delhi"],["Asia/Dubai","Dubai"],["Asia/Riyadh","Riyadh"],["Asia/Qatar","Doha"],
+    ["Asia/Kuwait","Kuwait"],["Asia/Muscat","Muscat"],["Asia/Singapore","Singapore"],["Asia/Kuala_Lumpur","Kuala Lumpur"],
+    ["Asia/Shanghai","Beijing"],["Asia/Hong_Kong","Hong Kong"],["Asia/Tokyo","Tokyo"],["Asia/Seoul","Seoul"],
+    ["Asia/Bangkok","Bangkok"],["Asia/Jakarta","Jakarta"],["Asia/Manila","Manila"],["Asia/Dhaka","Dhaka"],
+    ["Asia/Karachi","Karachi"],["Asia/Kathmandu","Kathmandu"],["Asia/Colombo","Colombo"],
+    ["Europe/London","London"],["Europe/Dublin","Dublin"],["Europe/Paris","Paris"],["Europe/Berlin","Berlin"],
+    ["Europe/Rome","Rome"],["Europe/Madrid","Madrid"],["Europe/Amsterdam","Amsterdam"],["Europe/Zurich","Zurich"],
+    ["Europe/Istanbul","Istanbul"],["Europe/Moscow","Moscow"],["Africa/Cairo","Cairo"],["Africa/Lagos","Lagos"],
+    ["Africa/Nairobi","Nairobi"],["Africa/Johannesburg","Johannesburg"],
+    ["America/New_York","New York"],["America/Toronto","Toronto"],["America/Chicago","Chicago"],
+    ["America/Denver","Denver"],["America/Los_Angeles","Los Angeles"],["America/Vancouver","Vancouver"],
+    ["America/Mexico_City","Mexico City"],["America/Sao_Paulo","São Paulo"],["America/Argentina/Buenos_Aires","Buenos Aires"],
+    ["Australia/Sydney","Sydney"],["Australia/Melbourne","Melbourne"],["Australia/Perth","Perth"],
+    ["Pacific/Auckland","Auckland"],["Pacific/Honolulu","Honolulu"],["UTC","UTC"]
+  ];
+  const WIDGETS = {
+    steps:   "Steps",
+    weather: "Weather",
+    weatherFull: "Weather (detailed)",
+    heart:   "Heart rate",
+    calories:"Calories",
+    battery: "Battery (large)",
+    date:    "Date & week",
+    none:    "Empty"
+  };
+  const ACCENTS = [["#36D1DC","#5B86E5"],["#7CFFB2","#2BD9A0"],["#FF9A44","#FC6076"],["#B993FF","#6A82FB"],["#F5F7FA","#9AA4B5"]];
+  const DEFAULTS = { tz1: guessTz(), tz2: "Europe/London", h24: true, batt: 76, slots: ["steps","weather","weatherFull"], accent: 0, steps: 7842, goal: 10000, temp: 27, cond: "Partly cloudy" };
+  let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("band9face") || "{}"));
+  const save = () => localStorage.setItem("band9face", JSON.stringify(S));
+
+  function guessTz() {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return ZONES.some(([id]) => id === z) ? z : "Asia/Kolkata";
+  }
+  const cityOf = id => (ZONES.find(([z]) => z === id) || [id, id])[1];
+
+  // ----- time helpers -----
+  function parts(date, tz) {
+    const f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "short" });
+    const o = {}; f.formatToParts(date).forEach(p => o[p.type] = p.value); return o;
+  }
+  function offsetMin(date, tz) {
+    const p = parts(date, tz);
+    const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+    return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+  }
+  const fmtOff = m => { const s = m < 0 ? "−" : "+"; m = Math.abs(m); return s + Math.floor(m / 60) + (m % 60 ? ":" + String(m % 60).padStart(2, "0") : "") + "h"; };
+  const fmtUtc = m => "UTC" + fmtOff(m).replace("h", "");
+  function hm(p) {
+    let h = +p.hour, ap = "";
+    if (!S.h24) { ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; }
+    return { h: String(h).padStart(2, "0"), m: p.minute, s: p.second, ap };
+  }
+
+  // ----- battery colour rule (the user's spec) -----
+  const battColor = v => v <= 10 ? "var(--red)" : v <= 20 ? "var(--yellow)" : "var(--green)";
+
+  // ----- widgets -----
+  const ICON = {
+    steps: '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 2c1.7 0 3 2 3 4.5S9.9 11 8.5 11 5 9.4 5 6.5 6.3 2 8 2zm-1 10.5c1.4 0 3 .5 3 2.5 0 2.4-1 4.5-3 4.5s-2.5-1.6-2.5-3.5 1.1-3.5 2.5-3.5zM16 5c1.7 0 3 2 3 4.5S17.9 14 16.5 14 13 12.4 13 9.5 14.3 5 16 5zm-1 10.5c1.4 0 3 .5 3 2.5 0 2.4-1 4.5-3 4.5s-2.5-1.6-2.5-3.5 1.1-3.5 2.5-3.5z"/></svg>',
+    heart: '<svg width="10" height="10" viewBox="0 0 24 24" fill="#FF5C7A"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4 7 4c2.2 0 3.6 1.3 5 3 1.4-1.7 2.8-3 5-3 4 0 6.1 4.3 4.6 7.7C19.5 16.4 12 21 12 21z"/></svg>',
+    fire: '<svg width="10" height="10" viewBox="0 0 24 24" fill="#FF9A44"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>',
+  };
+  function wxIcon(c, size = 26) {
+    const sun = '<circle cx="12" cy="12" r="5" fill="#FFC53D"/>' + [0,45,90,135,180,225,270,315].map(a => `<rect x="11.2" y="1" width="1.6" height="3.4" rx=".8" fill="#FFC53D" transform="rotate(${a} 12 12)"/>`).join("");
+    const cloud = (x = 0, y = 0, f = "#C9D3E3") => `<path transform="translate(${x} ${y})" d="M7 19a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17.5 19z" fill="${f}"/>`;
+    const map = {
+      "Sunny": sun,
+      "Partly cloudy": `<g transform="translate(-3 -3) scale(.8)">${sun}</g>` + cloud(2, 2),
+      "Cloudy": cloud(-2, -3, "#8C97AA") + cloud(1, 1),
+      "Rain": cloud(0, -3) + [7, 11, 15].map(x => `<rect x="${x}" y="17.5" width="1.6" height="4.5" rx=".8" fill="#4FA3FF" transform="rotate(15 ${x} 19)"/>`).join(""),
+      "Thunder": cloud(0, -3, "#8C97AA") + '<path d="M12.5 15 9 20.5h3l-1 3.5 4-6h-3l1.5-3z" fill="#FFC53D"/>',
+      "Snow": cloud(0, -3) + [7.5, 12, 16.5].map(x => `<circle cx="${x}" cy="20" r="1.3" fill="#fff"/>`).join("")
+    };
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24">${map[c]}</svg>`;
+  }
+  function widget(kind, wide) {
+    const pct = Math.min(100, Math.round(S.steps / S.goal * 100));
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    switch (kind) {
+      case "steps": return `<div class="lbl" style="color:${accent}">${ICON.steps} Steps</div>
+        <div class="val">${S.steps.toLocaleString("en-US")}</div>
+        <div class="pbar"><i style="width:${pct}%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></i></div>
+        <div class="meta">${pct}% of ${(S.goal/1000).toFixed(S.goal%1000?1:0)}k goal</div>`;
+      case "weather": return `<div class="lbl">Weather</div>
+        <div class="wx" style="margin-top:6px">${wxIcon(S.cond, 24)}<div class="big" style="font-size:21px">${S.temp}°</div></div>
+        <div class="meta">${S.cond}</div>`;
+      case "weatherFull": return `<div class="lbl">Weather · ${cityOf(S.tz1).split(" /")[0]}</div>
+        <div class="wx" style="margin-top:6px">${wxIcon(S.cond, 32)}<div class="big">${S.temp}°</div>
+        <div class="det">${S.cond}<br>H ${+S.temp + 4}° · L ${+S.temp - 5}°<br>Humidity 64%</div></div>`;
+      case "heart": return `<div class="lbl">${ICON.heart} Heart rate</div><div class="val">72<small>bpm</small></div><div class="meta">Resting 58 bpm</div>`;
+      case "calories": return `<div class="lbl">${ICON.fire} Calories</div><div class="val">386<small>kcal</small></div>
+        <div class="pbar"><i style="width:64%;background:#FF9A44"></i></div><div class="meta">64% of 600 kcal</div>`;
+      case "battery": return `<div class="lbl">Battery</div><div class="val" style="color:${battColor(S.batt)}">${S.batt}<small>%</small></div>
+        <div class="pbar"><i style="width:${S.batt}%;background:${battColor(S.batt)}"></i></div><div class="meta">${S.batt <= 20 ? "Charge soon" : "About " + Math.round(S.batt * 0.14) + " days left"}</div>`;
+      case "date": { const p = parts(new Date(), S.tz1); return `<div class="lbl">Date</div><div class="val">${p.day}<small>${new Date().toLocaleString("en-US",{month:"short",timeZone:S.tz1}).toUpperCase()}</small></div><div class="meta">${p.weekday} · Week ${isoWeek(p)}</div>`; }
+      default: return "";
+    }
+  }
+  function isoWeek(p) { const d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day)); const n = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - n); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return Math.ceil(((d - y) / 864e5 + 1) / 7); }
+
+  function renderSlots() {
+    $("slots").innerHTML = S.slots.map((k, i) => {
+      const wide = i === 2;
+      return `<div class="slot ${wide ? "wide" : ""} ${k === "none" ? "empty" : ""}">${k === "none" ? "" : widget(k, wide)}</div>`;
+    }).join("");
+  }
+
+  // ----- clock tick -----
+  function tick() {
+    const now = new Date();
+    const p1 = parts(now, S.tz1), p2 = parts(now, S.tz2);
+    const a = hm(p1), b = hm(p2);
+    $("t1").innerHTML = `${a.h}<span class="colon">:</span>${a.m}`;
+    $("s1").textContent = a.s; $("ap1").textContent = a.ap;
+    $("secbar").style.width = (+a.s / 59 * 100) + "%";
+    $("t2").innerHTML = `${b.h}:${b.m}<small>${b.s}</small>${b.ap ? `<small style="font-size:8px;color:var(--muted)"> ${b.ap}</small>` : ""}`;
+    const o1 = offsetMin(now, S.tz1), o2 = offsetMin(now, S.tz2);
+    $("tz1Name").textContent = cityOf(S.tz1).split(" /")[0];
+    $("tz2Name").textContent = cityOf(S.tz2);
+    $("tz1Off").textContent = fmtUtc(o1);
+    $("tz2Off").textContent = fmtUtc(o2);
+    const d1 = Date.UTC(+p1.year, +p1.month - 1, +p1.day), d2 = Date.UTC(+p2.year, +p2.month - 1, +p2.day);
+    const dd = Math.round((d2 - d1) / 864e5);
+    $("d2").innerHTML = `${dd === 0 ? "Today" : dd > 0 ? "Tomorrow" : "Yesterday"}<br>${o2 === o1 ? "same time" : fmtOff(o2 - o1)}`;
+    const mon = now.toLocaleString("en-US", { month: "short", timeZone: S.tz1 }).toUpperCase();
+    $("date").textContent = `${p1.weekday.toUpperCase()} ${p1.day} ${mon}`;
+    if (p1.second === "00") renderSlots(); // keep date widget fresh
+  }
+
+  function renderBattery() {
+    const c = battColor(S.batt);
+    $("batt").style.color = c;
+    $("battTxt").textContent = S.batt + "%";
+    $("battFill").setAttribute("width", Math.max(0.8, 13 * S.batt / 100));
+    $("battLbl").textContent = S.batt + "%";
+    $("battLbl").style.color = c;
+  }
+
+  function applyAccent() {
+    const [a, b] = ACCENTS[S.accent];
+    document.documentElement.style.setProperty("--accent", a);
+    document.documentElement.style.setProperty("--accent2", b);
+    [...$("swatches").children].forEach((el, i) => el.classList.toggle("on", i === S.accent));
+  }
+
+  function renderAll() { applyAccent(); renderBattery(); renderSlots(); tick(); syncControls(); save(); }
+
+  // ----- controls -----
+  const tzOpts = ZONES.map(([id, name]) => `<option value="${id}">${name} (${id})</option>`).join("");
+  $("selTz1").innerHTML = tzOpts; $("selTz2").innerHTML = tzOpts;
+  document.querySelectorAll(".slotSel").forEach(sel => {
+    sel.innerHTML = Object.entries(WIDGETS).filter(([k]) => sel.dataset.slot === "2" || k !== "weatherFull").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    sel.onchange = () => { S.slots[+sel.dataset.slot] = sel.value; renderAll(); };
+  });
+  $("swatches").innerHTML = ACCENTS.map(([a, b]) => `<div class="sw" style="background:linear-gradient(135deg,${a},${b})"></div>`).join("");
+  [...$("swatches").children].forEach((el, i) => el.onclick = () => { S.accent = i; renderAll(); });
+
+  function syncControls() {
+    $("selTz1").value = S.tz1; $("selTz2").value = S.tz2; $("h24").checked = S.h24;
+    $("battIn").value = S.batt; $("steps").value = S.steps; $("goal").value = S.goal; $("temp").value = S.temp; $("cond").value = S.cond;
+    document.querySelectorAll(".slotSel").forEach(sel => sel.value = S.slots[+sel.dataset.slot]);
+  }
+  $("selTz1").onchange = e => { S.tz1 = e.target.value; renderAll(); };
+  $("selTz2").onchange = e => { S.tz2 = e.target.value; renderAll(); };
+  $("h24").onchange = e => { S.h24 = e.target.checked; renderAll(); };
+  $("battIn").oninput = e => { S.batt = +e.target.value; renderBattery(); renderSlots(); save(); };
+  ["steps", "goal", "temp"].forEach(k => $(k).oninput = e => { S[k] = Math.max(k === "goal" ? 1 : -99, +e.target.value || 0); renderSlots(); save(); });
+  $("cond").onchange = e => { S.cond = e.target.value; renderSlots(); save(); };
+  $("reset").onclick = () => { S = JSON.parse(JSON.stringify(DEFAULTS)); renderAll(); };
+
+  // ----- on-watch edit mode (long-press, like the real band) -----
+  let editSlot = null, pressT;
+  function openEdit() {
+    const names = ["Left slot", "Right slot", "Bottom slot"];
+    $("edit").innerHTML = editSlot === null
+      ? `<h3>Edit widgets</h3>${names.map((n, i) => `<div class="opt" data-slot="${i}">${n}<b>${WIDGETS[S.slots[i]]}</b></div>`).join("")}
+         <div class="opt" data-zone="2">Zone 2<b>${cityOf(S.tz2)}</b></div><div class="hint">Tap outside to close</div>`
+      : `<h3>${names[editSlot]}</h3>${Object.entries(WIDGETS).filter(([k]) => editSlot === 2 || k !== "weatherFull").map(([k, v]) => `<div class="opt" data-kind="${k}">${v}${S.slots[editSlot] === k ? "<b>✓</b>" : ""}</div>`).join("")}`;
+    $("edit").classList.add("on");
+  }
+  $("edit").onclick = e => {
+    e.stopPropagation();
+    const o = e.target.closest(".opt");
+    if (!o) { $("edit").classList.remove("on"); editSlot = null; return; }
+    if (o.dataset.slot) { editSlot = +o.dataset.slot; openEdit(); }
+    else if (o.dataset.kind) { S.slots[editSlot] = o.dataset.kind; editSlot = null; renderAll(); openEdit(); }
+    else if (o.dataset.zone) { const i = ZONES.findIndex(([z]) => z === S.tz2); S.tz2 = ZONES[(i + 1) % ZONES.length][0]; renderAll(); openEdit(); }
+  };
+  const scr = $("screen");
+  scr.addEventListener("pointerdown", () => { pressT = setTimeout(() => { editSlot = null; openEdit(); }, 550); });
+  ["pointerup", "pointerleave"].forEach(ev => scr.addEventListener(ev, () => clearTimeout(pressT)));
+  scr.addEventListener("contextmenu", e => { e.preventDefault(); editSlot = null; openEdit(); });
+
+  renderAll();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
