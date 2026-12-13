@@ -58,6 +58,10 @@ Settings are kept in the browser's local storage.
 
 ## 2. Build the real watch face in Huawei Theme Studio
 
+> **Use the BMP images.** Theme Studio only accepts **BMP** files for band faces. Import from **`assets_bmp/`**, which has the same folders as `assets/`. Images with transparency are 32-bit BMPs with alpha; the backgrounds are 24-bit. To rebuild them after recolouring, run `python3 tools/png-to-bmp.py`.
+>
+> **Image budget: 790 KB in total.** BMPs are uncompressed. The core face (background, both clocks, 101 battery frames, steps, weather) uses about **690 KB**. Skip `secbar/` (87 KB), `weather_large/` (74 KB) and `background_aod.bmp` (210 KB). For the always-on face, use only `digits_big_aod/` on a plain black screen.
+
 Huawei Band watch faces are built and packaged with **HUAWEI Theme Studio** (the watch face design tool from the HUAWEI Developers site, which needs a free Huawei developer account). It exports a signed `.hwt` package. Without that signing, the band will not accept a watch face, so this project gives you everything except the final export.
 
 1. **New project**: choose *Watch face*, select **HUAWEI Band 9** (194 × 368). If Band 9 is not listed, update Theme Studio. Bands of the same generation use the same resolution.
