@@ -175,7 +175,8 @@
         "y": 204,
         "w": 84,
         "h": 74,
-        "preview": "widget_preview/steps.png"
+        "preview": "widget_preview/steps.png",
+        "border": "widget_preview/border_small.png"
       },
       "steps_layers": {
         "label": {
@@ -215,7 +216,36 @@
         "calories",
         "battery",
         "none"
-      ]
+      ],
+      "container": {
+        "x": 100,
+        "y": 204,
+        "w": 84,
+        "h": 74,
+        "preview": "widget_preview/weather.png",
+        "border": "widget_preview/border_small.png"
+      },
+      "weather_layers": {
+        "label": {
+          "file": "labels/weather.png",
+          "x": 110,
+          "y": 214
+        },
+        "icon": {
+          "dir": "weather/",
+          "x": 110,
+          "y": 233,
+          "w": 26,
+          "h": 26
+        },
+        "temp": {
+          "dir": "digits_small/",
+          "x": 142,
+          "y": 236,
+          "unit": "degree.png",
+          "minus": "minus.png"
+        }
+      }
     },
     {
       "id": "slot_bottom",
