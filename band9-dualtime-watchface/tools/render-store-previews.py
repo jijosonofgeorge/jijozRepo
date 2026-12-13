@@ -8,7 +8,7 @@ Render the four images Theme Studio asks for under Preview > "Set preview image"
   store_preview/aod.jpg    506 x 960
 
 They are composed from assets/ in the layout built in Theme Studio
-(background_v2 with baked labels, battery chip, both clocks, steps,
+(background_v3 with baked labels, battery chip, both clocks, steps,
 weather, heart rate; AOD = centred dim time).
 
   python3 tools/render-store-previews.py
@@ -38,7 +38,7 @@ def digits(canvas, folder, text, x, y, step=None):
 
 
 def main_face():
-    f = img("background_v2.png")
+    f = img("background_v3.png")
     f.alpha_composite(img("week/5_fri.png"), (12, 12))
     digits(f, "digits_date", "18", 37, 12, 8)
     f.alpha_composite(img("month/10_oct.png"), (56, 12))
