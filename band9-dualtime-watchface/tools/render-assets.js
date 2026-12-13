@@ -43,7 +43,8 @@ const LAYOUT = {
     { id: "date_week", type: "weekday images (week/, 7 frames Mon..Sun)", dir: "week/", x: 12, y: 12 },
     { id: "date_day", type: "day of month, 2 digits", dir: "digits_date/", x: 37, y: 12, digitW: 8, h: 12 },
     { id: "date_month", type: "month images (month/, 12 frames Jan..Dec)", dir: "month/", x: 56, y: 12 },
-    { id: "battery", type: "battery image list (101 frames, 0..100%)", dir: "battery/", x: 132, y: 11, w: 52, h: 14, note: "frame N = battery N%. Colour is baked into each frame." },
+    { id: "battery_chip", type: "Selected Res, Power Enum (22 slots)", dir: "battchip/", x: 132, y: 11, w: 52, h: 14, note: "01-11 = 0..100%, 12-22 = charging 0..100%. Red <10, yellow 10-19, green 20+." },
+    { id: "battery_number", type: "Combined Res, battery %, right-aligned", dir: "digits_batt/", x: 174, y: 12, digitW: 6, h: 12, note: "X is the right edge (right-align)." },
     { id: "tz1_label", type: "time-zone / city name (zone 1 = phone/local time)", x: 12, y: 40, color: C.accent },
     { id: "tz1_hour", type: "hour (2 digits) image digits", dir: "digits_big/", x: 12, y: 52, digitW: 30, h: 52 },
     { id: "tz1_colon", type: "image (blinks if supported)", file: "digits_big/colon.png", x: 72, y: 52 },
@@ -179,6 +180,27 @@ async function main() {
       <span style="font-size:10px;font-weight:700;line-height:14px">${v}%</span></div>`;
     await png(`battery/battery_${String(v).padStart(3, "0")}.png`, 52, 14, inner);
   }
+  // Battery chip for Theme Studio's "Power Enum" Selected Res (22 slots: 0..100% in 10% steps,
+  // then Charging 0..100%). Tinted pill + icon + "%"; the exact number is a Combined Res on top
+  // (digits_batt/, right-aligned, X = 174). Slot "N%" is assumed to cover N..N+9%, so:
+  // 0% slot -> red (<10%), 10% slot -> yellow (10-19%), 20%+ -> green.
+  const chipColor = v => (v < 10 ? C.red : v < 20 ? C.yellow : C.green);
+  for (const charging of [false, true]) {
+    for (let i = 0; i <= 10; i++) {
+      const v = i * 10, col = chipColor(v), fw = Math.max(0.8, 10 * v / 100);
+      const bolt = charging ? `<path d="M9.2 1.2 5.6 6h2.6l-1 3.8 3.8-5H8.4l1-3.6z" fill="#fff" stroke="${col}" stroke-width=".5"/>` : "";
+      const inner = `<div style="position:relative;width:52px;height:14px;border-radius:7px;background:${col}2E">
+        <svg style="position:absolute;left:4px;top:2.5px" width="17" height="9" viewBox="0 0 17 9">
+          <rect x=".6" y=".6" width="13.8" height="7.8" rx="2" fill="none" stroke="${col}" stroke-width="1.2"/>
+          <rect x="15" y="2.8" width="1.4" height="3.4" rx=".7" fill="${col}"/>
+          <rect x="2" y="2" width="${fw}" height="5" rx="1" fill="${col}"/>${bolt}</svg>
+        <div style="position:absolute;left:42px;top:0;font-size:9px;font-weight:700;line-height:14px;color:${col}">%</div></div>`;
+      const n = String(i + 1 + (charging ? 11 : 0)).padStart(2, "0");
+      await png(`battchip/${n}_${charging ? "chg" : ""}${String(v).padStart(3, "0")}.png`, 52, 14, inner);
+    }
+  }
+  await digitSet("digits_batt", 9, 700, C.white, 6, 12);
+
   // Large battery widget bars (21 frames, every 5%) for the "Battery" widget slot
   for (let i = 0; i <= 20; i++) {
     const v = i * 5;

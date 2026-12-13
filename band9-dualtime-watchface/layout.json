@@ -37,14 +37,24 @@
       "y": 12
     },
     {
-      "id": "battery",
-      "type": "battery image list (101 frames, 0..100%)",
-      "dir": "battery/",
+      "id": "battery_chip",
+      "type": "Selected Res, Power Enum (22 slots)",
+      "dir": "battchip/",
       "x": 132,
       "y": 11,
       "w": 52,
       "h": 14,
-      "note": "frame N = battery N%. Colour is baked into each frame."
+      "note": "01-11 = 0..100%, 12-22 = charging 0..100%. Red <10, yellow 10-19, green 20+."
+    },
+    {
+      "id": "battery_number",
+      "type": "Combined Res, battery %, right-aligned",
+      "dir": "digits_batt/",
+      "x": 174,
+      "y": 12,
+      "digitW": 6,
+      "h": 12,
+      "note": "X is the right edge (right-align)."
     },
     {
       "id": "tz1_label",
