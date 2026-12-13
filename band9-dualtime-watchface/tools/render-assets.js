@@ -125,6 +125,9 @@ async function main() {
 
   async function digitSet(dir, size, weight, color, w, h, extras = {}) {
     for (let d = 0; d <= 9; d++) await png(`${dir}/${d}.png`, w, h, glyph(d, size, weight, color, w, h));
+    // Theme Studio "Default Resource": a "--" (no data) image and a blank "Transparency Image"
+    await png(`${dir}/dash.png`, w, h, glyph("–", size, weight, color, w, h));
+    await png(`${dir}/empty.png`, w, h, "");
     for (const [name, [ch, col, cw]] of Object.entries(extras)) await png(`${dir}/${name}.png`, cw || w, h, glyph(ch, size, weight, col || color, cw || w, h));
   }
 
