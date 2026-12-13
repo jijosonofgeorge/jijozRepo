@@ -169,7 +169,36 @@
         "calories",
         "battery",
         "none"
-      ]
+      ],
+      "container": {
+        "x": 10,
+        "y": 204,
+        "w": 84,
+        "h": 74,
+        "preview": "widget_preview/steps.png"
+      },
+      "steps_layers": {
+        "label": {
+          "file": "labels/steps.png",
+          "x": 20,
+          "y": 214
+        },
+        "number": {
+          "dir": "digits_small/",
+          "x": 20,
+          "y": 230,
+          "digitW": 12,
+          "h": 20
+        },
+        "bar": {
+          "dir": "stepbar/",
+          "x": 20,
+          "y": 258,
+          "w": 66,
+          "h": 4,
+          "frames": "0..100% every 10"
+        }
+      }
     },
     {
       "id": "slot_right",
