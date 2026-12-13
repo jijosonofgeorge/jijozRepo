@@ -26,6 +26,7 @@ const C = {
   yellow: "#FFC53D",
   green: "#52E07A",
   card: "#0F1218",
+  tz2Card: "#0F1219", // flat, so the opaque dual-time digits blend in exactly
   cardLine: "#1C212C",
 };
 const FONT = `Inter, "Inter Display", system-ui, sans-serif`;
@@ -123,10 +124,12 @@ async function main() {
     `<div style="width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;
       font-size:${size}px;font-weight:${weight};color:${color};line-height:1;letter-spacing:${ls}px">${ch}</div>`;
 
-  async function digitSet(dir, size, weight, color, w, h, extras = {}) {
-    for (let d = 0; d <= 9; d++) await png(`${dir}/${d}.png`, w, h, glyph(d, size, weight, color, w, h));
+  // bg: optional solid background colour (opaque digits that can cover a fixed "0" underneath)
+  async function digitSet(dir, size, weight, color, w, h, extras = {}, bg = null) {
+    const g = ch => bg ? `<div style="background:${bg}">${glyph(ch, size, weight, color, w, h)}</div>` : glyph(ch, size, weight, color, w, h);
+    for (let d = 0; d <= 9; d++) await png(`${dir}/${d}.png`, w, h, g(d));
     // Theme Studio "Default Resource": a "--" (no data) image and a blank "Transparency Image"
-    await png(`${dir}/dash.png`, w, h, glyph("–", size, weight, color, w, h));
+    await png(`${dir}/dash.png`, w, h, g("–"));
     await png(`${dir}/empty.png`, w, h, "");
     for (const [name, [ch, col, cw]] of Object.entries(extras)) await png(`${dir}/${name}.png`, cw || w, h, glyph(ch, size, weight, col || color, cw || w, h));
   }
@@ -139,7 +142,7 @@ async function main() {
     <div style="position:absolute;left:-40px;right:-40px;top:-40px;height:170px;
        background:radial-gradient(ellipse at 50% 0%, ${C.accent}42, transparent 70%)"></div>
     <div style="position:absolute;left:12px;top:112px;width:170px;height:2px;border-radius:2px;background:#1A1E27"></div>
-    ${card(10, 128, 174, 66, 16, "linear-gradient(145deg,#12161F,#0B0D12)", "#1F2532")}
+    ${card(10, 128, 174, 66, 16, C.tz2Card, "#1F2532")}
     ${card(10, 204, 85, 74)} ${card(99, 204, 85, 74)} ${card(10, 284, 174, 72)}`;
   await png("background.png", W, H, bgInner, "#000");
   await png("background_aod.png", W, H, `<div style="position:absolute;inset:0;background:#000"></div>`, "#000");
@@ -149,6 +152,9 @@ async function main() {
   await digitSet("digits_big_aod", 52, 400, "#9AA4B5", 30, 52, { colon: [":", "#5E6778", 14] }); // dimmer for always-on
   await digitSet("digits_sec", 20, 600, C.accent, 12, 20);
   await digitSet("digits_tz2", 30, 700, C.white, 18, 30, { colon: [":", C.white, 8] });
+  // Dual-time digits on the card colour: Theme Studio drops the leading zero of Dual Hour/Minute,
+  // so these are right-aligned over a fixed "0" (digits_tz2_solid/0.bmp as a Single Res).
+  await digitSet("digits_tz2_solid", 30, 700, C.white, 18, 30, {}, C.tz2Card);
   await digitSet("digits_tz2_sec", 14, 600, C.accent2, 8, 14);
   await digitSet("digits_small", 19, 700, C.white, 12, 20, { degree: ["°", C.white, 8], minus: ["−", C.white, 10], comma: [",", C.white, 6] });
   await digitSet("digits_meta", 9, 600, C.muted, 6, 12, { percent: ["%", C.muted, 10], slash: ["/", C.muted, 6] });
