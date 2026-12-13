@@ -14,13 +14,27 @@
       "y": 0
     },
     {
-      "id": "date",
-      "type": "date (week + day + month)",
+      "id": "date_week",
+      "type": "weekday images (week/, 7 frames Mon..Sun)",
+      "dir": "week/",
       "x": 12,
+      "y": 12
+    },
+    {
+      "id": "date_day",
+      "type": "day of month, 2 digits",
+      "dir": "digits_date/",
+      "x": 37,
       "y": 12,
-      "h": 12,
-      "color": "#B9C0CF",
-      "note": "Theme Studio date text, 10 px bold, letter-spaced. Format: SAT 12 DEC"
+      "digitW": 8,
+      "h": 12
+    },
+    {
+      "id": "date_month",
+      "type": "month images (month/, 12 frames Jan..Dec)",
+      "dir": "month/",
+      "x": 56,
+      "y": 12
     },
     {
       "id": "battery",

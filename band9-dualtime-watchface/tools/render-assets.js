@@ -40,7 +40,9 @@ const LAYOUT = {
   device: "HUAWEI Band 9", resolution: [W, H], shape: "rounded-rectangle",
   elements: [
     { id: "background", type: "image", file: "background.png", x: 0, y: 0 },
-    { id: "date", type: "date (week + day + month)", x: 12, y: 12, h: 12, color: "#B9C0CF", note: "Theme Studio date text, 10 px bold, letter-spaced. Format: SAT 12 DEC" },
+    { id: "date_week", type: "weekday images (week/, 7 frames Mon..Sun)", dir: "week/", x: 12, y: 12 },
+    { id: "date_day", type: "day of month, 2 digits", dir: "digits_date/", x: 37, y: 12, digitW: 8, h: 12 },
+    { id: "date_month", type: "month images (month/, 12 frames Jan..Dec)", dir: "month/", x: 56, y: 12 },
     { id: "battery", type: "battery image list (101 frames, 0..100%)", dir: "battery/", x: 132, y: 11, w: 52, h: 14, note: "frame N = battery N%. Colour is baked into each frame." },
     { id: "tz1_label", type: "time-zone / city name (zone 1 = phone/local time)", x: 12, y: 40, color: C.accent },
     { id: "tz1_hour", type: "hour (2 digits) image digits", dir: "digits_big/", x: 12, y: 52, digitW: 30, h: 52 },
@@ -158,6 +160,13 @@ async function main() {
   await digitSet("digits_tz2_sec", 14, 600, C.accent2, 8, 14);
   await digitSet("digits_small", 19, 700, C.white, 12, 20, { degree: ["°", C.white, 8], minus: ["−", C.white, 10], comma: [",", C.white, 6] });
   await digitSet("digits_meta", 9, 600, C.muted, 6, 12, { percent: ["%", C.muted, 10], slash: ["/", C.muted, 6] });
+  // Date line "SAT 12 DEC": weekday + day digits + month, 10 px bold, letter-spaced
+  const dateTxt = t => `<div style="width:26px;height:12px;font-size:10px;font-weight:600;letter-spacing:0.8px;color:#B9C0CF;line-height:12px;white-space:nowrap">${t}</div>`;
+  const WEEK = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  for (let i = 0; i < 7; i++) await png(`week/${i + 1}_${WEEK[i].toLowerCase()}.png`, 26, 12, dateTxt(WEEK[i]));
+  for (let i = 0; i < 12; i++) await png(`month/${String(i + 1).padStart(2, "0")}_${MONTH[i].toLowerCase()}.png`, 26, 12, dateTxt(MONTH[i]));
+  await digitSet("digits_date", 10, 600, "#B9C0CF", 8, 12);
   for (const [n, t] of [["am", "AM"], ["pm", "PM"]])
     await png(`ampm/${n}.png`, 16, 10, `<div style="font-size:9px;font-weight:700;color:${C.muted};letter-spacing:.7px;line-height:10px">${t}</div>`);
 
