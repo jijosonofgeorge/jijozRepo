@@ -23,7 +23,7 @@ band9-dualtime-watchface/
 ├── assets/                 ← every image layer as a PNG, at native band resolution
 │   ├── background.png          black base + glow + widget cards (194×368)
 │   ├── background_aod.png      plain black for always-on display
-│   ├── digits_big/             0-9 + colon, zone 1 hours/minutes (29×52)
+│   ├── digits_big/             0-9 + colon, zone 1 hours/minutes (30×52)
 │   ├── digits_big_aod/         dimmed digits for AOD
 │   ├── digits_sec/             0-9, zone 1 seconds (accent colour)
 │   ├── digits_tz2/             0-9 + colon, zone 2 hours/minutes
