@@ -5,7 +5,9 @@ because Huawei Theme Studio only accepts BMP images for band watch faces.
 
   python3 tools/png-to-bmp.py
 
-- Fully opaque images (backgrounds)  -> 24-bit BMP
+- Fully opaque images (backgrounds)  -> 16-bit BMP, RGB565 (BI_BITFIELDS), with
+                                          ordered dithering so gradients don't band.
+                                          Theme Studio requires 16-bit for backgrounds.
 - Images with transparency            -> 32-bit BMP, BITMAPV4HEADER with BGRA
                                           bit masks, so the alpha channel is kept
 Needs Pillow (pip install pillow).
@@ -37,6 +39,34 @@ def write_argb_bmp(img: Image.Image, path: Path) -> None:
     path.write_bytes(file_header + info + masks + cs + pixels)
 
 
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def write_rgb565_bmp(img: Image.Image, path: Path) -> None:
+    """16-bit BMP: BITMAPINFOHEADER + RGB565 masks, bottom-up rows padded to 4 bytes."""
+    img = img.convert("RGB")
+    w, h = img.size
+    px = img.load()
+    row_bytes = (w * 2 + 3) & ~3
+    data = bytearray()
+    for y in range(h - 1, -1, -1):
+        row = bytearray()
+        for x in range(w):
+            r, g, b = px[x, y]
+            t = (BAYER4[y % 4][x % 4] + 0.5) / 16  # dither threshold 0..1
+            r5 = min(31, int(r * 31 / 255 + t))
+            g6 = min(63, int(g * 63 / 255 + t))
+            b5 = min(31, int(b * 31 / 255 + t))
+            row += struct.pack("<H", (r5 << 11) | (g6 << 5) | b5)
+        row += b"\0" * (row_bytes - len(row))
+        data += row
+    offset = 14 + 40 + 12
+    file_header = struct.pack("<2sIHHI", b"BM", offset + len(data), 0, 0, offset)
+    info = struct.pack("<IiiHHIIiiII", 40, w, h, 1, 16, 3, len(data), 2835, 2835, 0, 0)
+    masks = struct.pack("<III", 0xF800, 0x07E0, 0x001F)
+    path.write_bytes(file_header + info + masks + bytes(data))
+
+
 def main() -> None:
     count = 0
     for png in sorted(SRC.rglob("*.png")):
@@ -46,7 +76,7 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         img = Image.open(png).convert("RGBA")
         if img.getextrema()[3][0] == 255:  # no transparent pixels
-            img.convert("RGB").save(out, "BMP")
+            write_rgb565_bmp(img, out)
         else:
             write_argb_bmp(img, out)
         count += 1
