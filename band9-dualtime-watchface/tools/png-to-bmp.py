@@ -11,7 +11,9 @@ the layout Theme Studio's specification refers to:
 
 - Fully opaque images (backgrounds) -> 16-bit R5G6B5, with ordered dithering
                                        so gradients don't band.
-- Images with transparency          -> 32-bit A8R8G8B8 (alpha kept).
+- Images with transparency          -> 16-bit A4R4G4B4 (alpha kept).
+Theme Studio requires 16-bit BMPs with even width and height for every layer,
+so odd sizes are padded with one transparent column/row on the right/bottom.
 
 It also writes assets_bmp/_background_variants/ with the background in three
 header layouts, for troubleshooting if Theme Studio ignores a file.
@@ -48,6 +50,23 @@ def rgb565_rows(img):
     return bytes(data)
 
 
+def argb4444_rows(img):
+    """Bottom-up rows of A4R4G4B4 pixels (rounded), each padded to 4 bytes."""
+    img = img.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    row_bytes = (w * 2 + 3) & ~3
+    q = lambda v: (v * 15 + 127) // 255
+    data = bytearray()
+    for y in range(h - 1, -1, -1):
+        row = bytearray()
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            row += struct.pack("<H", (q(a) << 12) | (q(r) << 8) | (q(g) << 4) | q(b))
+        data += row + b"\0" * (row_bytes - len(row))
+    return bytes(data)
+
+
 def argb_rows(img):
     """Bottom-up rows of B,G,R,A bytes (32-bit rows need no padding)."""
     img = img.convert("RGBA").transpose(Image.FLIP_TOP_BOTTOM)
@@ -79,14 +98,26 @@ def write_bmp(path, w, h, bpp, masks, data, style="ps56"):
 
 M565 = (0xF800, 0x07E0, 0x001F, 0)
 M8888 = (0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+M4444 = (0x0F00, 0x00F0, 0x000F, 0xF000)
+
+
+def even(img):
+    """Pad to even width/height with transparent pixels (right/bottom)."""
+    w, h = img.size
+    if w % 2 == 0 and h % 2 == 0:
+        return img
+    out = Image.new("RGBA", (w + w % 2, h + h % 2), (0, 0, 0, 0))
+    out.paste(img, (0, 0))
+    return out
 
 
 def convert(img, out, style="ps56"):
+    img = even(img)
     w, h = img.size
     if img.getextrema()[3][0] == 255:  # fully opaque
         write_bmp(out, w, h, 16, M565, rgb565_rows(img), style)
     else:
-        write_bmp(out, w, h, 32, M8888, argb_rows(img), style)
+        write_bmp(out, w, h, 16, M4444, argb4444_rows(img), style)
 
 
 def main():

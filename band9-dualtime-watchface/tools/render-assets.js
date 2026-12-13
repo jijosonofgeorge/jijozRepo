@@ -42,11 +42,11 @@ const LAYOUT = {
     { id: "date", type: "date (week + day + month)", x: 12, y: 12, h: 12, color: "#B9C0CF", note: "Theme Studio date text, 10 px bold, letter-spaced. Format: SAT 12 DEC" },
     { id: "battery", type: "battery image list (101 frames, 0..100%)", dir: "battery/", x: 132, y: 11, w: 52, h: 14, note: "frame N = battery N%. Colour is baked into each frame." },
     { id: "tz1_label", type: "time-zone / city name (zone 1 = phone/local time)", x: 12, y: 40, color: C.accent },
-    { id: "tz1_hour", type: "hour (2 digits) image digits", dir: "digits_big/", x: 12, y: 52, digitW: 29, h: 52 },
-    { id: "tz1_colon", type: "image (blinks if supported)", file: "digits_big/colon.png", x: 70, y: 52 },
-    { id: "tz1_minute", type: "minute (2 digits) image digits", dir: "digits_big/", x: 84, y: 52, digitW: 29, h: 52 },
-    { id: "tz1_second", type: "second (2 digits) image digits", dir: "digits_sec/", x: 148, y: 82, digitW: 12, h: 20 },
-    { id: "tz1_ampm", type: "AM/PM image (12-h mode only)", dir: "ampm/", x: 148, y: 66 },
+    { id: "tz1_hour", type: "hour (2 digits) image digits", dir: "digits_big/", x: 12, y: 52, digitW: 30, h: 52 },
+    { id: "tz1_colon", type: "image (blinks if supported)", file: "digits_big/colon.png", x: 72, y: 52 },
+    { id: "tz1_minute", type: "minute (2 digits) image digits", dir: "digits_big/", x: 86, y: 52, digitW: 30, h: 52 },
+    { id: "tz1_second", type: "second (2 digits) image digits", dir: "digits_sec/", x: 150, y: 82, digitW: 12, h: 20 },
+    { id: "tz1_ampm", type: "AM/PM image (12-h mode only)", dir: "ampm/", x: 150, y: 66 },
     { id: "second_bar", type: "second progress image list (60 frames)", dir: "secbar/", x: 12, y: 112, w: 170, h: 2 },
     { id: "tz2_label", type: "second time zone city name", x: 21, y: 137, color: C.accent2 },
     { id: "tz2_hour", type: "dual-time hour", dir: "digits_tz2/", x: 21, y: 152, digitW: 18, h: 30 },
@@ -145,13 +145,13 @@ async function main() {
   await png("background_aod.png", W, H, `<div style="position:absolute;inset:0;background:#000"></div>`, "#000");
 
   // 2) Digit sets
-  await digitSet("digits_big", 52, 700, C.white, 29, 52, { colon: [":", C.accent, 14] });
-  await digitSet("digits_big_aod", 52, 400, "#9AA4B5", 29, 52, { colon: [":", "#5E6778", 14] }); // dimmer for always-on
+  await digitSet("digits_big", 52, 700, C.white, 30, 52, { colon: [":", C.accent, 14] });
+  await digitSet("digits_big_aod", 52, 400, "#9AA4B5", 30, 52, { colon: [":", "#5E6778", 14] }); // dimmer for always-on
   await digitSet("digits_sec", 20, 600, C.accent, 12, 20);
   await digitSet("digits_tz2", 30, 700, C.white, 18, 30, { colon: [":", C.white, 8] });
   await digitSet("digits_tz2_sec", 14, 600, C.accent2, 8, 14);
-  await digitSet("digits_small", 19, 700, C.white, 11, 20, { degree: ["°", C.white, 8], minus: ["−", C.white, 9], comma: [",", C.white, 5] });
-  await digitSet("digits_meta", 9, 600, C.muted, 6, 11, { percent: ["%", C.muted, 9], slash: ["/", C.muted, 5] });
+  await digitSet("digits_small", 19, 700, C.white, 12, 20, { degree: ["°", C.white, 8], minus: ["−", C.white, 10], comma: [",", C.white, 6] });
+  await digitSet("digits_meta", 9, 600, C.muted, 6, 12, { percent: ["%", C.muted, 10], slash: ["/", C.muted, 6] });
   for (const [n, t] of [["am", "AM"], ["pm", "PM"]])
     await png(`ampm/${n}.png`, 16, 10, `<div style="font-size:9px;font-weight:700;color:${C.muted};letter-spacing:.7px;line-height:10px">${t}</div>`);
 
@@ -167,8 +167,8 @@ async function main() {
   // Large battery widget bars (21 frames, every 5%) for the "Battery" widget slot
   for (let i = 0; i <= 20; i++) {
     const v = i * 5;
-    await png(`battbar/battbar_${String(v).padStart(3, "0")}.png`, 66, 3,
-      `<div style="width:66px;height:3px;border-radius:3px;background:#1E2430;overflow:hidden"><div style="width:${v}%;height:3px;border-radius:3px;background:${battColor(v)}"></div></div>`);
+    await png(`battbar/battbar_${String(v).padStart(3, "0")}.png`, 66, 4,
+      `<div style="width:66px;height:4px;border-radius:2px;background:#1E2430;overflow:hidden"><div style="width:${v}%;height:4px;border-radius:3px;background:${battColor(v)}"></div></div>`);
   }
 
   // 4) Progress bars
@@ -176,8 +176,8 @@ async function main() {
     await png(`secbar/sec_${String(s).padStart(2, "0")}.png`, 170, 2,
       `<div style="width:${(s / 59) * 170}px;height:2px;border-radius:2px;background:linear-gradient(90deg,${C.accent2},${C.accent})"></div>`);
   for (let i = 0; i <= 10; i++)
-    await png(`stepbar/step_${String(i * 10).padStart(3, "0")}.png`, 66, 3,
-      `<div style="width:66px;height:3px;border-radius:3px;background:#1E2430;overflow:hidden"><div style="width:${i * 10}%;height:3px;border-radius:3px;background:linear-gradient(90deg,${C.accent2},${C.accent})"></div></div>`);
+    await png(`stepbar/step_${String(i * 10).padStart(3, "0")}.png`, 66, 4,
+      `<div style="width:66px;height:4px;border-radius:2px;background:#1E2430;overflow:hidden"><div style="width:${i * 10}%;height:4px;border-radius:3px;background:linear-gradient(90deg,${C.accent2},${C.accent})"></div></div>`);
 
   // 5) Icons + weather
   for (const [name, [col, p]] of Object.entries(ICONS))

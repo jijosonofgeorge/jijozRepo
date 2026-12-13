@@ -45,30 +45,30 @@
       "dir": "digits_big/",
       "x": 12,
       "y": 52,
-      "digitW": 29,
+      "digitW": 30,
       "h": 52
     },
     {
       "id": "tz1_colon",
       "type": "image (blinks if supported)",
       "file": "digits_big/colon.png",
-      "x": 70,
+      "x": 72,
       "y": 52
     },
     {
       "id": "tz1_minute",
       "type": "minute (2 digits) image digits",
       "dir": "digits_big/",
-      "x": 84,
+      "x": 86,
       "y": 52,
-      "digitW": 29,
+      "digitW": 30,
       "h": 52
     },
     {
       "id": "tz1_second",
       "type": "second (2 digits) image digits",
       "dir": "digits_sec/",
-      "x": 148,
+      "x": 150,
       "y": 82,
       "digitW": 12,
       "h": 20
@@ -77,7 +77,7 @@
       "id": "tz1_ampm",
       "type": "AM/PM image (12-h mode only)",
       "dir": "ampm/",
-      "x": 148,
+      "x": 150,
       "y": 66
     },
     {
